@@ -9,7 +9,7 @@ html(lang="en")
       :root {
         --bg: #0c111b;
         --surface: #161b29;
-        --text: #94a3b8;
+        --text: #cbd5e1;
         --accent: #64748b;
       }
       * { box-sizing: border-box; }
@@ -41,7 +41,7 @@ html(lang="en")
         padding:.4rem .8rem; border-radius:4px; cursor:pointer;
       }
       button:hover { filter:brightness(1.2); }
-    script(src="/public/htmx.min.js")
+    script(src="/public/htmx.min.js", defer)
   body
     main.container
       block content
