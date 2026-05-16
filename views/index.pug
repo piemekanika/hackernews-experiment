@@ -1,0 +1,17 @@
+extends layout
+
+block content
+  header
+    h1 HN Today
+    button(hx-get="/" hx-target="body" hx-swap="outerHTML") Refresh
+
+  ul.list
+    each story, i in stories
+      li.item
+        .rank= i + 1
+        .content
+          a.title(href=story.url target="_blank")= story.title
+          .meta
+            span score #{story.score}
+            span by #{story.by}
+            span #{story.descendants} comments
