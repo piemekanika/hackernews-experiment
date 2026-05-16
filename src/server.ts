@@ -1,19 +1,31 @@
-import express from "express";
+import Fastify from "fastify";
 import path from "path";
 import { fileURLToPath } from "url";
-import { getTodayStories } from "./hn.js";
+import fastifyStatic from "@fastify/static";
+import fastifyView from "@fastify/view";
+import fastifyPug from "pug";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const app = express();
+const fastify = Fastify({ logger: false });
 const PORT = 3000;
 
-app.set("views", path.join(__dirname, "..", "views"));
-app.set("view engine", "pug");
-app.use("/public", express.static(path.join(__dirname, "..", "public")));
-
-app.get("/", async (_req, res) => {
-  const stories = await getTodayStories();
-  res.render("index", { stories });
+fastify.register(fastifyStatic, {
+  root: path.join(__dirname, "..", "public"),
+  prefix: "/public/",
 });
 
-app.listen(PORT, () => console.log(`Server running → http://localhost:${PORT}`));
+fastify.register(fastifyView, {
+  engine: { pug: fastifyPug },
+  root: path.join(__dirname, "..", "views"),
+});
+
+fastify.get("/", async (_req, reply) => {
+  const { getTodayStories } = await import("./hn.js");
+  const stories = await getTodayStories();
+  return reply.view("index", { stories });
+});
+
+fastify.listen({ port: PORT }, (err) => {
+  if (err) throw err;
+  console.log(`Server running → http://localhost:${PORT}`);
+});
